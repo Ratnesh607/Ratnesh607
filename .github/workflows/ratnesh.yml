@@ -1,0 +1,25 @@
+name: Backdate Commit
+on:
+  workflow_dispatch:
+    inputs:
+      commit_date:
+        description: 'Date (YYYY-MM-DDTHH:MM:SS)'
+        required: true
+        default: '2026-12-13T18:00:00'
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create backdated commit
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          GIT_AUTHOR_DATE="${{ github.event.inputs.commit_date }}" \
+          GIT_COMMITTER_DATE="${{ github.event.inputs.commit_date }}" \
+          git commit --allow-empty -m "Log activity for ${{ github.event.inputs.commit_date }}"
+          git push
